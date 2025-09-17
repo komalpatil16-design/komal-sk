@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Skincare Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+    }
+
+    header {
+      background: #222;
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      font-size: 2em;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    .products {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .product {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px #0001;
+      width: 220px;
+      padding: 16px;
+      box-sizing: border-box;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .product:hover {
+      box-shadow: 0 6px 16px #0002;
+      transform: scale(1.03);
+    }
+
+    .product img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .product h3 {
+      margin: 12px 0 6px 0;
+      font-size: 1.1em;
+    }
+
+    .product p {
+      color: #666;
+      font-size: 0.98em;
+      margin: 7px 0;
+    }
+
+    .product .price {
+      color: #0a9d5c;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .product button {
+      margin-top: 10px;
+      padding: 7px 15px;
+      border: none;
+      border-radius: 4px;
+      background: #0a9d5c;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1em;
+      transition: 0.2s;
+    }
+
+    .product button:active {
+      background: #067546;
+    }
+
+    .cart-bar {
+      background: #fff;
+      box-shadow: 0 2px 8px #0001;
+      margin-bottom: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #cartModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0006;
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #cartModal .modal-content {
+      background: #fff;
+      border-radius: 8px;
+      width: 320px;
+      padding: 24px;
+      box-shadow: 0 8px 32px #0004;
+      position: relative;
+    }
+
+    #cartModal .close-btn {
+      position: absolute;
+      top: 9px;
+      right: 13px;
+      font-size: 1.3em;
+      color: #444;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    #cartItems {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #cartItems li {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 600px) {
+      .products {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .container {
+        padding: 0 4px;
+      }
+    }
+
+    /* Pop-up for Added Item */
+    #addedModal {
+      display: none;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #0a9d5c;
+      color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 1100;
+      animation: popIn 0.5s ease forwards;
+    }
+
+    #addedModal img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    #addedModal h3 {
+      display: inline-block;
+      font-size: 1em;
+      vertical-align: middle;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>Skincare Store</header>
+
+  <div class="container">
+    <div class="cart-bar">
+      <span><b>🛒 Cart:</b> <span id="cartCount">0</span> items</span>
+      <button onclick="showCart()">View Cart</button>
+    </div>
+
+    <div class="products" id="productList"></div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeCart()">×</button>
+      <h2>Your Cart</h2>
+      <ul id="cartItems"></ul>
+      <div style="margin-top:10px;">
+        <b>Total: ₹<span id="cartTotal">0</span></b>
+      </div>
+      <button style="margin-top:20px;" onclick="checkout()">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Attractive Added-to-Cart Pop-up -->
+  <div id="addedModal">
+    <img id="addedImage" src="" alt="Product" />
+    <h3 id="addedName">Item Added to Cart!</h3>
+  </div>
+
+  <script>
+    const products = [
+      { name: "Hydrating Face Wash", price: 299, image: "Hydrating Face Wash.jpg", desc: "Gentle cleanser for all skin types." },
+      { name: "Vitamin C Serum", price: 549, image: "Vitamin C Serum.webp", desc: "Brightens and revitalizes your skin." },
+      { name: "SPF 50+ Sunscreen", price: 399, image: "SPF 50+ Sunscreen.jpeg", desc: "Protects skin from harmful UV rays." },
+      { name: "Moisturizing Cream", price: 359, image: "Moisturizing Cream.webp", desc: "Deep hydration for soft skin." },
+      { name: "Aloe Vera Gel", price: 199, image: "Aloe Vera Gel.webp", desc: "Soothes and heals irritated skin." },
+      { name: "Anti-aging Night Cream", price: 699, image: "Anti-aging Night Cream.jpg", desc: "Reduces wrinkles and fine lines." }
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+      const productList = document.getElementById('productList');
+      productList.innerHTML = '';
+      products.forEach((prod, idx) => {
+        productList.innerHTML += `
+          <div class="product">
+            <img src="${prod.image}" alt="${prod.name}">
+            <h3>${prod.name}</h3>
+            <div class="price">₹${prod.price}</div>
+            <p>${prod.desc}</p>
+            <button onclick="addToCart(${idx})">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+    function addToCart(idx) {
+      let found = cart.find(item => item.idx === idx);
+      if (found) found.qty++;
+      else cart.push({ idx, qty: 1 });
+      updateCartCount();
+
+      const prod = products[idx];
+      document.getElementById('addedImage').src = prod.image;
+      document.getElementById('addedName').textContent = `"${prod.name}" added to cart!`;
+
+      const addedModal = document.getElementById('addedModal');
+      addedModal.style.display = 'block';
+
+      setTimeout(() => {
+        addedModal.style.display = 'none';
+      }, 1500);
+    }
+
+    function updateCartCount() {
+      let total = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCount').textContent = total;
+    }
+
+    function showCart() {
+      document.getElementById('cartModal').style.display = 'flex';
+      renderCartItems();
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function renderCartItems() {
+      let cartItems = document.getElementById('cartItems');
+      cartItems.innerHTML = '';
+      let total = 0;
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<li>Your cart is empty.</li>';
+        document.getElementById('cartTotal').textContent = '0';
+        return;
+      }
+      cart.forEach(item => {
+        let prod = products[item.idx];
+        total += prod.price * item.qty;
+        cartItems.innerHTML += `
+          <li>
+            ${prod.name} × ${item.qty}
+            <span>
+              <button onclick="changeQty(${item.idx},-1)" style="margin-right:4px;">-</button>
+              <button onclick="changeQty(${item.idx},1)">+</button>
+              <button onclick="removeItem(${item.idx})" style="color:red;margin-left:6px;">🗑</button>
+            </span>
+          </li>
+        `;
+      });
+      document.getElementById('cartTotal').textContent = total;
+    }
+
+    function changeQty(idx, d) {
+      let found = cart.find(item => item.idx === idx);
+      if (found) {
+        found.qty += d;
+        if (found.qty <= 0) removeItem(idx);
+      }
+      renderCartItems();
+      updateCartCount();
+    }
+
+    function removeItem(idx) {
+      cart = cart.filter(item => item.idx !== idx);
+      renderCartItems();
+      updateCartCount();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+      alert('Thank you for your purchase!');
+      cart = [];
+      closeCart();
+      updateCartCount();
+    }
+
+    renderProducts();
+    updateCartCount();
+  </script>
+</body>
+
+</html>
